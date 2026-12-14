@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMMZY Intellectual AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #071426;
+    color: white;
+    min-height: 100vh;
+}
+
+header {
+    background: #102b4c;
+    padding: 20px;
+    text-align: center;
+    border-bottom: 2px solid #00d4a0;
+}
+
+header h1 {
+    color: #00e6a8;
+    font-size: 25px;
+}
+
+header p {
+    margin-top: 8px;
+    color: #c5d5e8;
+}
+
+.container {
+    width: 90%;
+    max-width: 600px;
+    margin: 35px auto;
+}
+
+.card {
+    background: #102b4c;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 20px #0005;
+}
+
+h2 {
+    color: #00e6a8;
+    margin-bottom: 18px;
+}
+
+input, select {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: #00c995;
+    color: #071426;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 12px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00e6a8;
+}
+
+.subject {
+    background: #183c60;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.subject:hover {
+    background: #20517c;
+}
+
+.hidden {
+    display: none;
+}
+
+.question {
+    background: #183c60;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 8px;
+}
+
+.option {
+    display: block;
+    padding: 12px;
+    margin: 8px 0;
+    background: #244a70;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+#result {
+    color: #00e6a8;
+    margin-top: 15px;
+    font-size: 18px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #9db2c9;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>EMMZY INTELLECTUAL AI</h1>
+    <p>Your Smart JAMB CBT Learning Platform</p>
+</header>
+
+<div class="container">
+
+    <section id="login" class="card">
+        <h2>Welcome to EMMZY AI</h2>
+        <p>Login to begin your JAMB preparation.</p>
+
+        <input type="text" id="username"
+        placeholder="Enter your full name">
+
+        <input type="email" id="email"
+        placeholder="Enter your email">
+
+        <button onclick="login()">Login / Get Started</button>
+    </section>
+
+    <section id="dashboard" class="card hidden">
+        <h2>Student Dashboard</h2>
+        <p id="welcome"></p>
+
+        <h3 style="margin-top:20px;">Choose Your Subject</h3>
+
+        <div class="subject" onclick="startQuiz('English')">
+            English Language
+        </div>
+
+        <div class="subject" onclick="startQuiz('Mathematics')">
+            Mathematics
+        </div>
+
+        <div class="subject" onclick="startQuiz('Physics')">
+            Physics
+        </div>
+
+        <div class="subject" onclick="startQuiz('Chemistry')">
+            Chemistry
+        </div>
+
+        <div class="subject" onclick="startQuiz('Biology')">
+            Biology
+        </div>
+
+        <button onclick="logout()">Logout</button>
+    </section>
+
+    <section id="quiz" class="card hidden">
+        <h2 id="subjectTitle">JAMB CBT Practice</h2>
+        <p>Choose the correct answer.</p>
+
+        <div id="questions"></div>
+
+        <button onclick="submitQuiz()">Submit Answers</button>
+
+        <p id="result"></p>
+        <button onclick="backHome()">Back to Dashboard</button>
+    </section>
+
+</div>
+
+<footer>
+    <p>© 2026 EMMZY Intellectual AI</p>
+    <p>Learn Smart. Practice Hard. Excel in JAMB.</p>
+</footer>
+
+<script>
+const questions = {
+    English: [
+        {
+            q: "Choose the opposite of the word HAPPY.",
+            a: ["Joyful", "Sad", "Glad", "Excited"],
+            c: 1
+        }
+    ],
+    Mathematics: [
+        {
+            q: "What is 5 × 6?",
+            a: ["20", "25", "30", "35"],
+            c: 2
+        }
+    ],
+    Physics: [
+        {
+            q: "What is the SI unit of force?",
+            a: ["Joule", "Newton", "Watt", "Pascal"],
+            c: 1
+        }
+    ],
+    Chemistry: [
+        {
+            q: "What is the chemical symbol for oxygen?",
+            a: ["O", "Ox", "Og", "On"],
+            c: 0
+        }
+    ],
+    Biology: [
+        {
+            q: "Which organ pumps blood around the body?",
+            a: ["Lungs", "Kidney", "Heart", "Liver"],
+            c: 2
+        }
+    ]
+};
+
+let currentSubject = "";
+let currentQuestions = [];
+
+function login() {
+    const name = document.getElementById("username").value.trim();
+    const email = document.getElementById("email").value.trim();
+
+    if (!name || !email || !email.includes("@")) {
+        alert("Please enter a valid name and email.");
+        return;
+    }
+
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    document.getElementById("welcome").innerText =
+        "Welcome, " + name + "! Start learning today.";
+}
+
+function startQuiz(subject) {
+    currentSubject = subject;
+    currentQuestions = questions[subject];
+
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("quiz").classList.remove("hidden");
+
+    document.getElementById("subjectTitle").innerText =
+        subject + " JAMB CBT Practice";
+
+    document.getElementById("result").innerText = "";
+
+    let html = "";
+
+    currentQuestions.forEach((q, i) => {
+        html += `<div class="question">
+            <p>${i + 1}. ${q.q}</p>`;
+
+        q.a.forEach((option, j) => {
+            html += `<label class="option">
+                <input type="radio" name="q${i}" value="${j}">
+                ${String.fromCharCode(65 + j)}. ${option}
+            </label>`;
+        });
+
+        html += "</div>";
+    });
+
+    document.getElementById("questions").innerHTML = html;
+}
+
+function submitQuiz() {
+    let score = 0;
+
+    currentQuestions.forEach((q, i) => {
+        const answer = document.querySelector(
+            `input[name="q${i}"]:checked`
+        );
+
+        if (answer && Number(answer.value) === q.c) {
+            score++;
+        }
+    });
+
+    document.getElementById("result").innerText =
+        "Your Score: " + score + " / " + currentQuestions.length;
+}
+
+function backHome() {
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+}
+
+function logout() {
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("login").classList.remove("hidden");
+}
+</script>
+
+</body>
+  </html>
+  
